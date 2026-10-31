@@ -4,7 +4,7 @@ A REST API for a simulated Lao Kip (LAK) wallet. It manages users, wallets, and 
 ## Tech stack
 + Python 3.10+
 + Django 5.2
-+ SQLite (for now; moving to PostgreSQL 18 in Docker)
++ PostgreSQL 18 in Docker
 + Django test framework
 
 ## How to run (Run step by step)
@@ -12,7 +12,8 @@ A REST API for a simulated Lao Kip (LAK) wallet. It manages users, wallets, and 
 python3 -m venv venv          # Python 3.10 or newer (Django 5.2 does not support 3.9)
 source venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env
+docker compose up -d
+cp .env.example .env # Copy database credentials from docker-compose.yml
 # To generate SECRET_KEY run these commands
 python manage.py shell
 from django.core.management.utils import get_random_secret_key
@@ -33,6 +34,5 @@ python manage.py runserver
 + **Balance is sent as a string.** JavaScript reads JSON numbers as floating point, so large amounts would be rounded on the client.
 
 ## Roadmap
-+ Move the database to PostgreSQL in Docker.
 + Add a `CHECK` constraint so the balance cannot be negative.
 + Run both updates of a transfer in a transaction. If the debit fails, the transaction will roll back.
