@@ -1,6 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
+from django.db import IntegrityError, transaction
 
 from .models import Wallet
 
@@ -39,3 +40,13 @@ class WalletDetailTest(TestCase):
     def test_wallet_detail_rejects_post(self):
         response = self.client.post(reverse('wallet-detail', args=[self.wallet.pk]))
         self.assertEqual(response.status_code, 405)
+
+
+class WalletConstraintTest(TestCase):
+    def test_reject_negative_balance(self):
+        User = get_user_model()
+        kou = User.objects.create_user(username="kou", password="1234")
+
+        with self.assertRaisesMessage(IntegrityError, "chk_core_wallet_balance_non_negative"):
+            with transaction.atomic():
+                Wallet.objects.create(balance=-500, owner=kou)
