@@ -4,7 +4,7 @@ from django.db import models
 
 class Wallet(models.Model):
     owner = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
-    balance = models.DecimalField(max_digits=18, decimal_places=0, default=0)
+    balance = models.DecimalField(max_digits=18, decimal_places=0, db_default=0)
 
     class Meta:
         constraints = [
