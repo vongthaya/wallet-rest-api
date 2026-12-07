@@ -1,7 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, transaction, connection
 
 from .models import Wallet
 
@@ -50,3 +50,15 @@ class WalletConstraintTest(TestCase):
         with self.assertRaisesMessage(IntegrityError, "chk_core_wallet_balance_non_negative"):
             with transaction.atomic():
                 Wallet.objects.create(balance=-500, owner=kou)
+
+
+class WalletDatabaseDefaultTest(TestCase):
+    def test_db_default_balance(self):
+        User = get_user_model()
+        kou = User.objects.create_user(username="kou", password="1234")
+
+        with connection.cursor() as cursor:
+            cursor.execute("INSERT INTO core_wallet (owner_id) VALUES (%s) RETURNING balance", [kou.pk])
+            row = cursor.fetchone()
+
+        self.assertEqual(row[0], 0)
