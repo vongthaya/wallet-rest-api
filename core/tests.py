@@ -62,3 +62,14 @@ class WalletDatabaseDefaultTest(TestCase):
             row = cursor.fetchone()
 
         self.assertEqual(row[0], 0)
+
+    def test_db_default_created_dt(self):
+        User = get_user_model()
+        kou = User.objects.create_user(username="kou", password="1234")
+
+        with connection.cursor() as cursor:
+            cursor.execute("INSERT INTO core_wallet (owner_id) VALUES (%s) RETURNING created_dt, now(), statement_timestamp()", [kou.pk])
+            row = cursor.fetchone()
+
+        self.assertGreater(row[0], row[1])
+        self.assertLessEqual(row[0], row[2])
