@@ -2,6 +2,7 @@ from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from django.db import IntegrityError, transaction, connection
+from django.db.models import F
 
 from .models import Wallet
 
@@ -73,3 +74,18 @@ class WalletDatabaseDefaultTest(TestCase):
 
         self.assertGreater(row[0], row[1])
         self.assertLessEqual(row[0], row[2])
+
+
+class WalletTriggerTest(TestCase):
+    def test_set_wallet_updated_dt(self):
+        User = get_user_model()
+        u = User.objects.create_user(username="kou", password="1234")
+
+        w = Wallet.objects.create(owner=u)
+        before = w.updated_dt
+
+        Wallet.objects.filter(id=w.pk).update(balance=F("balance") + 100)
+        w.refresh_from_db()
+        after = w.updated_dt
+
+        self.assertGreater(after, before)
