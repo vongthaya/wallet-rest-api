@@ -20,6 +20,6 @@ def wallet_detail(request, wallet_id):
         'id': wallet.id,
         'owner': wallet.owner.username,
         'balance': str(wallet.balance),
-        'currency': 'LAK',
+        'currency': wallet.currency,
     }
     return JsonResponse(data)
