@@ -52,6 +52,14 @@ class WalletConstraintTest(TestCase):
             with transaction.atomic():
                 Wallet.objects.create(balance=-500, owner=kou)
 
+    def test_reject_thb_currency(self):
+        User = get_user_model()
+        u = User.objects.create_user(username="User", password="1234")
+
+        with self.assertRaisesMessage(IntegrityError, "chk_core_wallet_currency_lak"):
+            with transaction.atomic():
+                Wallet.objects.create(owner=u, currency="THB")
+
 
 class WalletDatabaseDefaultTest(TestCase):
     def test_db_default_balance(self):
